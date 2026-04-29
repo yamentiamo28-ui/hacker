@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>Matrix Hacker Screen</title>
+    <style>
+        /* إعدادات الخلفية السوداء */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: black;
+            overflow: hidden; /* لمنع ظهور أشرطة التمرير */
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix"></canvas>
+
+    <script>
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        // جعل الكانفاس بملء الشاشة
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // الحروف المستخدمة (يمكنك تغييرها لأي رموز تريدها)
+        const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()*&^%";
+        const fontSize = 16;
+        const columns = canvas.width / fontSize; 
+
+        // مصفوفة لتحديد موقع السقوط لكل عمود
+        const drops = [];
+        for (let x = 0; x < columns; x++) {
+            drops[x] = 1;
+        }
+
+        function draw() {
+            // رسم طبقة سوداء شفافة فوق القديم ليعطي تأثير الذيل (Trail)
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // إعداد لون وشكل الخط الأخضر
+            ctx.fillStyle = "#0F0"; // لون أخضر فاقع
+            ctx.font = fontSize + "px arial";
+
+            // رسم الحروف
+            for (let i = 0; i < drops.length; i++) {
+                const text = characters.charAt(Math.floor(Math.random() * characters.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                // إرسال الحرف للأعلى عشوائياً بعد وصوله للنهاية لخلق تباين
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        // سرعة الحركة (كل 33 مللي ثانية)
+        setInterval(draw, 33);
+
+        // إعادة ضبط الحجم إذا تغيرت نافذة المتصفح
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
